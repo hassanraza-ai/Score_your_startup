@@ -1790,3 +1790,64 @@ textarea {
     font-size: 14px;
   }
 }
+.simulation {
+  padding: 22px 25px;
+  margin-top: 22px;
+}
+.simulation p {
+  margin: 10px 0;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px;
+  background: var(--bg);
+  border-radius: 12px;
+  margin: 18px 0;
+}
+.controls select {
+  width: auto;
+}
+.controls #allocation {
+  flex: 1;
+  cursor: pointer;
+  padding: 0;
+  min-width: 50px;
+}
+.controls b {
+  font-size: 17px;
+  color: var(--violet);
+  min-width: 50px;
+}
+.simulation .barItem {
+  grid-template-columns: 24% 1fr 55px 52px;
+}
+.simulation b,
+.simulation small {
+  text-align: right;
+}
+@media (max-width: 650px) {
+  .simulation {
+    padding: 16px;
+  }
+  .controls {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 12px;
+  }
+  .controls small {
+    width: 100%;
+    text-align: left;
+  }
+  .controls select {
+    width: 100%;
+  }
+  .simulation .barItem {
+    grid-template-columns: 42% 1fr 40px 40px;
+    gap: 4px;
+  }
+  .simulation .identity .clip {
+    max-width: 70px;
+  }
+}

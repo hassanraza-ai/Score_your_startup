@@ -21,6 +21,8 @@ The weights and factors are design choices for early-stage comparisons. No model
 
 Use **Scoring model** to change point values, set an attribute to zero to disable it, or add a custom one. All ideas use the same model. Until every active attribute has a rating, an idea stays out of the rankings.
 
+The **Compare** view includes a sensitivity check. Pick one category and set a hypothetical percentage to see how ranks change if the other categories split the remaining weight in their existing proportions. This leaves saved weights unchanged.
+
 ## Data and analytics
 
 The workspace lives in browser local storage on this GitHub Pages origin. Export a JSON backup before clearing site data or changing devices. CSV exports cover the active workspace. JSON includes hidden examples. Treat exports as private. Site storage is shared by origin, so avoid putting secrets in these fields.
@@ -29,6 +31,6 @@ The hosted page uses the account's shared analytics preferences and honors Globa
 
 ## Development
 
-No build step or package install. Serve this folder with `python3 -m http.server 8000`. Run scoring tests with `node --test model.test.mjs`. GitHub Pages serves the root of main. Files use relative paths.
+No build step or package install. Serve this folder with `python3 -m http.server 8000`. Run scoring tests with `node --test model.test.mjs`. The site is ready to publish from the repository root with GitHub Pages. Files use relative paths.
 
 Inter and Lucide license notices are in assets. The mountain illustration was generated for ScoreUp.

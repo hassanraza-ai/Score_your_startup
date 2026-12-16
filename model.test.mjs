@@ -56,3 +56,13 @@ test("population statistics", () => {
   });
   assert.equal(stats([3, 4, 0]).median, 3);
 });
+import { scenario } from "./model.mjs";
+test("sensitivity model respects both extremes and baseline", () => {
+  const i = score(samples[0], criteria);
+  assert.equal(scenario(i, 1, 100), i.scores[1]);
+  assert.ok(Math.abs(scenario(i, 1, 16) - i.overall) < 1e-8);
+  assert.ok(
+    Math.abs(scenario(i, 1, 0) - (i.overall - 0.16 * i.scores[1]) / 0.84) <
+      1e-8,
+  );
+});

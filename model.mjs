@@ -269,3 +269,12 @@ export function rank(ideas, model) {
       : null,
   }));
 }
+
+/** Hold the relative weights of the other categories constant. */
+export function scenario(idea, cat, percent) {
+  const others = idea.items.filter((m) => m.cat !== cat);
+  const rest =
+    sum(others.map((m) => m.weight * m.value)) /
+    sum(others.map((m) => m.weight));
+  return (percent * idea.scores[cat] + (100 - percent) * rest) / 100;
+}

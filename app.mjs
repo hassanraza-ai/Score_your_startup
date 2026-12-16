@@ -7,6 +7,7 @@ import {
   stats,
   rank,
   score,
+  scenario,
 } from "./model.mjs";
 import icons from "./assets/icons.mjs";
 
@@ -154,6 +155,7 @@ function render() {
         : modelPage();
   if (page === "dashboard") showRankings();
   if (page === "model") percentages();
+  if ($("#allocation")) sensitivity();
 }
 function go(p) {
   page = p;
@@ -307,7 +309,12 @@ function comparison() {
    .join("")}</div></section></div>
  <section class="card comparison"><div class="between"><h2>Score breakdown</h2>${btn("method", tag("Method", "info"), "link")}</div><div class="scroll"><table><thead><tr><th>Measure</th>${list.map((i, j) => `<th>${btn("detail:" + i.id, `<span class="dot" style="background:${color[j]}"></span>${esc(i.name)}`)}</th>`).join("")}<th>All ideas · Avg.</th></tr></thead><tbody>${row("Overall score", (i) => i.overall)}${row("Before evidence adjustment", (i) => i.raw)}${row("Tested or proven", (i) => i.tested, "%")}${cats.map(([n], j) => row(n, (i) => i.scores[j], "", true)).join("")}</tbody></table></div>
  <details><summary>Individual attributes</summary><div class="scroll"><table><thead><tr><th>Evidence-adjusted</th>${list.map((i) => `<th>${esc(i.name)}</th>`).join("")}<th>All ideas · Avg.</th></tr></thead><tbody>${list[0].items.map((m, j) => row(esc(m.name), (i) => i.items[j].value, "", true)).join("")}</tbody></table></div></details>
- <p>Scores are out of 100. Tested or proven shows the share of model weight backed by observed results. Statistics use the full ranked set. Range is highest minus lowest.</p></section>`
+ <p>Scores are out of 100. Tested or proven shows the share of model weight backed by observed results. Statistics use the full ranked set. Range is highest minus lowest.</p></section>
+ <section class="card simulation"><h2>Ranking sensitivity</h2>
+ <p>Would a different priority change your choice? Adjust one category’s share. The other five split the remaining weight proportionally. Your saved model stays unchanged.</p>
+ <div class="controls"><select aria-label="Priority category" id="focusCat">${cats.map(([n], j) => option(j, n, 1)).join("")}</select>
+ <input type="range" id="allocation" min="0" max="100" value="50" aria-label="Hypothetical weight in percent"><b id="focusValue"></b><small id="baseline"></small></div>
+ <div id="outcomes" aria-live="polite"></div><p>Selected ideas by hypothetical score, with the change from their saved score in points.</p></section>`
   );
 }
 function popup(title, content, actions = "", size = "") {
@@ -447,12 +454,10 @@ function saveIdea(finish) {
   if (finish && !item.complete) {
     step = item.scores.findIndex((v) => v == null);
     editor();
-    $(".question:has(.rating:not(:has(.primary)))")?.scrollIntoView({
+    $(".rating:not(:has(.primary))")?.scrollIntoView({
       block: "center",
     });
-    $(".question:has(.rating:not(:has(.primary))) .rating")?.classList.add(
-      "missing",
-    );
+    $(".rating:not(:has(.primary))")?.classList.add("missing");
     return;
   }
   draft.name = draft.name.trim();
@@ -721,6 +726,7 @@ function workspace() {
 }
 document.addEventListener("input", (e) => {
   const t = e.target;
+  if (["allocation", "focusCat"].includes(t.id)) sensitivity();
   if (t.id === "search") {
     privateMode();
     search = t.value;
@@ -1041,3 +1047,24 @@ if (
   window.dispatchEvent(new Event("workspace-change"));
 } else privateMode();
 render();
+
+function sensitivity() {
+  const cat = +$("#focusCat").value;
+  const list = selection.map((id) => ranked.find((i) => i.id === id));
+  const weight =
+    (100 *
+      sum(list[0].items.filter((m) => m.cat === cat).map((m) => m.weight))) /
+    list[0].total;
+  const percent = +$("#allocation").value;
+  $("#focusValue").textContent = percent + "%";
+  $("#baseline").textContent = fmt(weight) + "% in saved model";
+  const sorted = list
+    .map((i) => ({ ...i, whatIf: scenario(i, cat, percent) }))
+    .sort((a, b) => b.whatIf - a.whatIf);
+  $("#outcomes").innerHTML = sorted
+    .map(
+      (i) =>
+        `<div class="barItem">${identity(i)}${bar(i.whatIf)}<b>${fmt(i.whatIf)}</b><small>${i.whatIf > i.overall ? "+" : ""}${fmt(i.whatIf - i.overall)}</small></div>`,
+    )
+    .join("");
+}
