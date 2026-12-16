@@ -31,9 +31,9 @@
         <button type="button" id="close" aria-label="Close privacy settings">×</button>
       </header>
       <b id="state" role="status"></b>
-      <p>Google Analytics counts visits and uses analytics cookies where enabled.
+      <p>Google Analytics counts visits and feature use, including roadmap views, task completions and stage decisions. No task content, notes or scores are sent with these events. Analytics cookies are used where enabled.
       Google receives the page path, device information and IP address. Advertising is off.</p>
-      <p>Microsoft Clarity records masked interactions on the sample dashboard, including clicks and scrolling,
+      <p>Microsoft Clarity records masked interactions in the sample workspace, including clicks and scrolling,
       to produce heatmaps and session replays.</p>
       <p id="status">Turning analytics off stops future measurement and clears analytics cookies
       across these GitHub Pages sites in this browser.</p>
@@ -92,7 +92,7 @@
   function safeForReplay() {
     return (
       !location.search &&
-      !location.hash &&
+      (!location.hash || location.hash === "#roadmap") &&
       document.body.dataset.workspace === "sample"
     );
   }
@@ -152,6 +152,13 @@
     }
   }
 
+  let ready = false;
+  const pending = [];
+  window.addEventListener("scoreup-activity", ({ detail }) => {
+    if (!frame || typeof detail !== "string") return;
+    if (ready) frame.contentWindow.postMessage(detail, location.origin);
+    else if (pending.length < 20) pending.push(detail);
+  });
   function update(enabled, accepted) {
     if (enabled && !frame) {
       const visit = document.createElement("iframe");
@@ -164,6 +171,9 @@
           accepted ? "analytics-accepted" : "analytics-default",
           location.origin,
         );
+        ready = true;
+        for (const name of pending.splice(0))
+          visit.contentWindow.postMessage(name, location.origin);
       };
       frame = visit;
       root.append(visit);
@@ -172,6 +182,8 @@
       stopClarity();
       frame?.remove();
       frame = null;
+      ready = false;
+      pending.length = 0;
       cookies.hidden = true;
       clearAnalyticsCookies();
     } else if (accepted) {

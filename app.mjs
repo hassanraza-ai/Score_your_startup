@@ -9,6 +9,13 @@ import {
   score,
   scenario,
 } from "./model.mjs";
+import {
+  csvText,
+  stages,
+  planFor,
+  roadmapStats,
+  validPlan,
+} from "./roadmap.mjs";
 import icons from "./assets/icons.mjs";
 
 const $ = (s) => document.querySelector(s);
@@ -83,7 +90,11 @@ try {
 } catch {
   storageOK = false;
 }
-let page = "dashboard",
+let roadId, stageNo;
+try {
+  roadId = localStorage.getItem(key + ".road");
+} catch {}
+let page = location.hash === "#roadmap" ? "roadmap" : "dashboard",
   search = "",
   sector = "",
   sort = -1,
@@ -138,6 +149,7 @@ function render() {
     `${btn("dashboard", '<img src="./assets/mark.svg" alt="">ScoreUp', "brand")}<nav>${[
       ["dashboard", "Dashboard", "layout-dashboard"],
       ["compare", "Compare", "git-compare-arrows"],
+      ["roadmap", "Roadmap", "route"],
       ["model", "Scoring model", "sliders-horizontal"],
     ]
       .map(([a, n, i]) => btn(a, tag(n, i), page === a ? "active" : ""))
@@ -152,13 +164,23 @@ function render() {
       ? dashboard()
       : page === "compare"
         ? comparison()
-        : modelPage();
+        : page === "roadmap"
+          ? roadPage()
+          : modelPage();
   if (page === "dashboard") showRankings();
   if (page === "model") percentages();
   if ($("#allocation")) sensitivity();
 }
 function go(p) {
   page = p;
+  if (p === "roadmap") track("roadmap_view");
+  if (p === "compare") track("comparison_view");
+  if (p === "roadmap" || location.hash === "#roadmap")
+    history.replaceState(
+      null,
+      "",
+      p === "roadmap" ? "#roadmap" : location.href.split("#")[0],
+    );
   if (page === "model") {
     modelEdit = structuredClone(data.model);
     changed = false;
@@ -355,22 +377,23 @@ function details(i) {
  <div class="insight"><h3>${ic("flask-conical")} Next test · ${esc(gap.name)}</h3><p>${esc(gap.test)} This attribute has the most weighted room to improve (${fmt(((100 - gap.value) * gap.weight) / i.total)} points).</p>${evidence.level < 3 ? `<p>Largest evidence gap: <strong>${esc(evidence.name)}</strong>. If proven, ratings from 0 to 10 here could move the overall score between ${fmt(i.overall - (evidence.value * evidence.weight) / i.total)} and ${fmt(i.overall + ((100 - evidence.value) * evidence.weight) / i.total)}.</p>` : ""}</div>
  <p>Tested or proven is the weight of attributes supported by experiments or repeated results. Scores are relative priorities, not success probabilities.</p>`,
     btn("delete:" + i.id, ic("trash"), "iconbtn danger", "Delete idea") +
+      btn("roadmap:" + i.id, tag("Roadmap", "route"), "outline") +
       btn("edit:" + i.id, tag("Edit scorecard", "pencil"), "primary"),
-    "wide",
+    "wide detailModal",
   );
 }
 function guide(help) {
   popup(
     help ? "How to use ScoreUp" : "Scoring method",
     `<article>
- ${help ? `<h3>Start a shortlist</h3><p>Explore the fictional sample ideas or switch to My ideas in the top bar. Add an idea, describe its buyer and rate each attribute. Save an unfinished card at any step.</p><h3>Find the leaders</h3><p>Select a heading to sort by category. The # stays the overall rank. Green cells score 85+, blue 75+, violet 65+, amber 55+ and rose below 55. Open any row for evidence gaps and your next test.</p>` : ""}
+ ${help ? `<h3>Start a shortlist</h3><p>Explore the fictional sample ideas or switch to My ideas in the top bar. Add an idea, describe its buyer and rate each attribute. Save an unfinished card at any step.</p><h3>Plan the work</h3><p>Use Roadmap for any saved idea. Open a task for instructions, notes or a deadline. Complete each stage by recording your evidence at its checkpoint. View all upcoming work under Full checklist.</p><h3>Find the leaders</h3><p>Select a heading to sort by category. The # stays the overall rank. Green cells score 85+, blue 75+, violet 65+, amber 55+ and rose below 55. Open any row for evidence gaps and your next test.</p>` : ""}
  <h3>Rate the opportunity, then its evidence</h3><p>Score each attribute from 0 to 10 using its anchors. For each rating, choose the strongest evidence you actually have.</p>
  ${levels.map(([n, w, d]) => `<p><strong>${n} · ${Math.round(w * 100)}%</strong> — ${d}.</p>`).join("")}
  <h3>How the score works</h3><p>Multiply your rating by 10, then reduce its distance from neutral (50) according to the evidence. An 8 based on research scores 50 + (80 − 50) × 0.65 = 69.5. A tested 2 scores 24.5. This moderates optimistic and pessimistic guesses alike.</p>
  <p>Take the weighted mean of adjusted scores, using only the attributes in a category for its subscore. Each active attribute must be rated to enter the rankings. Rankings use one decimal place and share ties. Low scores can hide behind a high average, so check any blockers in the breakdown.</p>
  <h3>Use judgment</h3><p>The default weights favor demonstrated need and viable revenue. They are editable judgment calls, not coefficients trained on startup outcomes. Compare ideas at similar stages. Look at both unadjusted scores and evidence coverage before deciding where to invest your time.</p>
  <p>Further reading: <a href="https://www.strategyzer.com/library/how-strong-is-your-innovation-evidence" target="_blank" rel="noreferrer">Strategyzer on strength of evidence</a>.</p>
- <h3>Local storage</h3><p>Your workspace stays in this browser. Clearing site data removes it. Export a JSON backup to carry your scorecards to another device. Google Analytics counts visits and Clarity measures masked sample interactions. Use the footer for privacy settings.</p></article>`,
+ <h3>Local storage</h3><p>Your workspace stays in this browser. Clearing site data removes it. Export a JSON backup to carry your scorecards to another device. Google Analytics counts visits and feature use. Clarity measures masked sample interactions. Use the footer for privacy settings.</p></article>`,
     btn("close", "Got it", "primary"),
     "wide",
   );
@@ -472,6 +495,14 @@ function saveIdea(finish) {
   save();
   dialog.close();
   search = sector = "";
+  if (item.complete) track("scorecard_saved");
+  if (page === "roadmap") {
+    if (roadId !== draft.id) selectRoad(draft.id);
+    render();
+    if (storageOK) toast(item.complete ? "Scorecard updated" : "Draft saved");
+    return;
+  }
+  if (!draft.sample) selectRoad(draft.id);
   go("dashboard");
   if (item.complete) details(all.find((i) => i.id === draft.id));
   else toast("Draft saved. Finish scoring to enter the rankings.");
@@ -605,6 +636,10 @@ function exportData(csv) {
         "Overall",
         "Raw",
         "Tested %",
+        "Roadmap points",
+        "Tasks complete",
+        "Tasks total",
+        "Stages passed",
         ...names.slice(1),
         ...data.model.flatMap((m) => [
           m.name + " (0–10)",
@@ -622,6 +657,7 @@ function exportData(csv) {
         fmt(i.overall),
         fmt(i.raw),
         fmt(i.tested),
+        ...((r) => [fmt(r.points), r.done, r.count, r.passed])(roadmapStats(i)),
         ...i.scores.map(fmt),
         ...data.model.flatMap((m) => {
           const a = i.answers[m.id];
@@ -629,28 +665,18 @@ function exportData(csv) {
         }),
       ]),
     ];
-    content =
-      "\uFEFF" +
-      rows
-        .map((row) =>
-          row
-            .map(
-              (v) =>
-                `"${String(v ?? "")
-                  .replace(/^\s*[+=@\-\t\r]/, "'$&")
-                  .replaceAll('"', '""')}"`,
-            )
-            .join(","),
-        )
-        .join("\r\n");
+    content = csvText(rows);
   } else content = JSON.stringify(data, null, 2);
+  downloadData(content, csv, "scoreup");
+}
+function downloadData(content, csv, filename) {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(
     new Blob([content], {
       type: csv ? "text/csv;charset=utf-8" : "application/json",
     }),
   );
-  a.download = "scoreup." + (csv ? "csv" : "json");
+  a.download = filename + "." + (csv ? "csv" : "json");
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   dialog.close();
@@ -680,6 +706,7 @@ function validBackup(d) {
     ) &&
     d.ideas.every(
       (i) =>
+        validPlan(i.roadmap) &&
         text(i.name, 55) &&
         text(i.sector, 40) &&
         text(i.description) &&
@@ -750,6 +777,33 @@ document.addEventListener("input", (e) => {
 });
 document.addEventListener("change", async (e) => {
   const t = e.target;
+  if (t.id === "listMode") {
+    fullList(t.value);
+    $("#listMode").focus();
+    return;
+  }
+  if (t.id === "roadIdea") {
+    selectRoad(t.value);
+    render();
+    return;
+  }
+  if (t.id === "phasePicker") {
+    changeStage(+t.value);
+    return;
+  }
+  if (t.dataset.task) {
+    privateMode();
+    const id = t.dataset.task,
+      done = t.checked;
+    updatePlan((plan) => {
+      plan.tasks[id] = { ...plan.tasks[id], done };
+    });
+    document
+      .querySelector('[data-task="' + id + '"]')
+      ?.focus({ preventScroll: true });
+    if (done) track("roadmap_task_completed");
+    return;
+  }
   if (t.dataset.level) {
     draft.answers[t.dataset.level][1] = +t.value;
     t.closest(".evidence").querySelector("small").textContent =
@@ -797,7 +851,10 @@ document.addEventListener("click", (e) => {
   if (!action) return;
   const [a, id, n] = action.split(":");
   const idea = all.find((i) => i.id === id);
-  if (changed && ["dashboard", "model", "compare", "workspace"].includes(a))
+  if (
+    changed &&
+    ["dashboard", "model", "compare", "workspace", "roadmap"].includes(a)
+  )
     return confirmBox(
       "Leave scoring model?",
       "Your unsaved changes to weights and attributes will be discarded.",
@@ -814,6 +871,71 @@ document.addEventListener("click", (e) => {
         workspace();
       } else go(id);
       break;
+    case "roadmap":
+      dialog.close();
+      if (id) selectRoad(id);
+      go("roadmap");
+      break;
+    case "phase":
+      changeStage(+id);
+      break;
+    case "tasknew":
+      roadTask();
+      break;
+    case "task":
+      roadTask(id);
+      break;
+    case "taskstore":
+      storeTask(id);
+      break;
+    case "taskdelete":
+      confirmBox(
+        "Remove custom task?",
+        "Delete this task and its notes from this idea?",
+        "taskremove:" + id,
+        "Remove",
+        true,
+      );
+      break;
+    case "taskremove":
+      updatePlan((plan) => {
+        plan.custom = plan.custom.filter((t) => t.id !== id);
+        delete plan.tasks[id];
+      });
+      dialog.close();
+      break;
+    case "review":
+      stageReview();
+      break;
+    case "reviewstore":
+      storeReview();
+      break;
+    case "fulllist":
+      fullList();
+      break;
+    case "jump":
+      changeStage(+id);
+      roadTask(n);
+      break;
+    case "roadcsv":
+      exportPlan();
+      break;
+    case "roadguide":
+      roadGuide();
+      break;
+    case "revisit":
+      startEdit(roadId);
+      step = stages[stageNo].category;
+      editor();
+      break;
+    case "roadnext": {
+      const r = roadmapStats(roadIdea());
+      changeStage(r.current);
+      const todo = r.phases[r.current].tasks.find((t) => !t.done);
+      if (todo) roadTask(todo.id);
+      else stageReview();
+      break;
+    }
     case "dashboard":
     case "compare":
     case "model":
@@ -825,6 +947,8 @@ document.addEventListener("click", (e) => {
     case "restore":
       privateMode();
       data = pending;
+      stageNo = null;
+      roadId = null;
       selection = null;
       dialog.close();
       save();
@@ -914,6 +1038,12 @@ document.addEventListener("click", (e) => {
           "Inspect scores and evidence.",
         ) +
           choice(
+            "roadmap:" + id,
+            "route",
+            "Startup roadmap",
+            "Track tasks and milestone evidence.",
+          ) +
+          choice(
             "edit:" + id,
             "pencil",
             "Edit idea",
@@ -925,7 +1055,7 @@ document.addEventListener("click", (e) => {
     case "delete":
       confirmBox(
         "Delete idea?",
-        `Permanently remove ${esc(idea.name)} and its scorecard from this browser?`,
+        `Permanently remove ${esc(idea.name)} and its scorecard, roadmap and notes from this browser?`,
         "remove:" + id,
         "Delete idea",
         true,
@@ -1047,6 +1177,10 @@ if (
   window.dispatchEvent(new Event("workspace-change"));
 } else privateMode();
 render();
+if (page === "roadmap")
+  window.addEventListener("DOMContentLoaded", () => track("roadmap_view"), {
+    once: true,
+  });
 
 function sensitivity() {
   const cat = +$("#focusCat").value;
@@ -1067,4 +1201,297 @@ function sensitivity() {
         `<div class="barItem">${identity(i)}${bar(i.whatIf)}<b>${fmt(i.whatIf)}</b><small>${i.whatIf > i.overall ? "+" : ""}${fmt(i.whatIf - i.overall)}</small></div>`,
     )
     .join("");
+}
+
+function track(name) {
+  window.dispatchEvent(new CustomEvent("scoreup-activity", { detail: name }));
+}
+function roadIdea() {
+  return data.ideas.find((i) => i.id === roadId);
+}
+function selectRoad(id) {
+  roadId = id;
+  stageNo = roadmapStats(roadIdea()).current;
+  try {
+    localStorage.setItem(key + ".road", id);
+  } catch {}
+}
+function roadPage() {
+  if (!all.length)
+    return (
+      heading(
+        "Startup roadmap",
+        "Build a plan for any idea, including drafts.",
+        addButton,
+      ) +
+      `<section class="card">${empty("Start with an idea", "Save a draft with just a name to start working through the roadmap.", addButton + btn("samples", "Explore sample ideas", "link"))}</section>`
+    );
+  if (!all.some((i) => i.id === roadId))
+    selectRoad(all.find((i) => !i.sample)?.id || all[0].id);
+  const idea = all.find((i) => i.id === roadId);
+  const stats = roadmapStats(idea);
+  if (stageNo == null) stageNo = stats.current;
+  const phase = stats.phases[stageNo];
+  const next = stats.phases[stats.current];
+  const todo = next.tasks.find((t) => !t.done);
+  const finished = stats.passed === stages.length;
+  const points = Number(stats.points.toFixed(1));
+  const headingText = `<span>${ic("route", 16)} ${stages.length} stages</span><i></i><span>${ic("list-checks", 16)} ${stats.count} tasks</span><i></i>${btn("roadguide", "How scoring works", "link")}`;
+  const pick = `<label class="roadSelect">${logo(idea)}<select id="roadIdea" aria-label="Startup idea">${all.map((i) => option(i.id, i.name + (i.sample ? " · Sample" : ""), idea.id)).join("")}</select>${ic("chevron-down", 16)}</label>`;
+  return (
+    heading(
+      "Startup roadmap",
+      headingText,
+      pick +
+        btn(
+          "fulllist",
+          tag("Full checklist", "list-checks"),
+          "outline listBtn",
+        ) +
+        btn("add", tag("Add idea", "plus"), "primary"),
+    ) +
+    `<div class="roadOverview">
+ <section class="roadHero"><div class="meter"><svg viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="48" stroke="#ffffff2e"/><circle cx="55" cy="55" r="48" stroke="#bcabff" stroke-linecap="round" pathLength="100" stroke-dasharray="${stats.points} 100" opacity="${points ? 1 : 0}"/></svg><b>${points}</b><span>/ 100</span></div>
+ <div><div class="eyebrow">${ic("flag", 16)} Roadmap score</div><h2>${stats.passed} of ${stages.length} stages passed</h2><span>${stats.done} of ${stats.count} tasks complete</span></div></section>
+ <section class="card nextAction"><div class="between"><div class="eyebrow">${ic(finished ? "trophy" : "target", 17)} ${finished ? "Roadmap complete" : "Next action"}</div><small>${finished ? "" : esc(next.title)}</small></div>
+ <h2>${finished ? "Review your results and refresh your scorecard" : esc(todo?.title || "Review the stage checkpoint")}</h2>
+ ${btn(finished ? "edit:" + roadId : "roadnext", `${finished ? "Update scorecard" : todo ? "View task" : "Review evidence"} ${ic("arrow-right", 16)}`, "link")}</section></div>
+ <div class="roadGrid">
+ <section class="card timeline"><h2>Stages</h2>
+ ${stats.phases.map((s, j) => btn("phase:" + j, `<span class="stepBullet">${s.passed ? ic("check", 16) : j + 1}</span><span>${s.title}</span><small>${s.passed ? "10 pts" : s.review.status === "pause" ? "Paused" : s.review.status === "revise" ? "Revise" : s.done + "/" + s.tasks.length}</small>`, `${j === stageNo ? "current" : ""} ${s.passed ? "passed" : ""}`)).join("")}</section>
+ <label class="phasePicker">Stage<select id="phasePicker">${stats.phases.map((s, j) => option(j, `${j + 1}. ${s.title} · ${s.passed ? "Passed" : s.done + "/" + s.tasks.length}`, stageNo)).join("")}</select></label>
+ <div class="roadMain">
+ <section class="card checklist">
+ <div class="stageHead"><span class="stageIcon">${ic(phase.icon, 24)}</span><div><div class="eyebrow">Stage ${String(stageNo + 1).padStart(2, "0")}</div><h2>${phase.title}</h2></div>
+ <span class="phasePts">${Number(phase.points.toFixed(1))} / 10 pts</span></div>
+ <p>${phase.goal}</p>
+ <div class="between listHeader"><h3>Checklist <small>${phase.done}/${phase.tasks.length}</small></h3>${btn("tasknew", tag("Add task", "plus"), "link")}</div>
+ ${phase.tasks
+   .map(
+     (t) => `<div class="roadTask ${t.done ? "checked" : ""}">
+ <input type="checkbox" aria-label="${esc(t.title)}" data-task="${t.id}" ${t.done ? "checked" : ""}>
+ ${btn("task:" + t.id, `<span>${esc(t.title)}${t.stage ? " <small>Custom</small>" : ""}</span><span class="taskMeta">${t.note ? ic("notebook-pen", 16) : ""}${t.date ? `<small class="${!t.done && t.date < today() ? "late" : ""}">${ic("calendar-days", 14)} ${esc(t.date)}</small>` : ""}</span>${ic("chevron-right", 17)}`)}
+ </div>`,
+   )
+   .join("")}
+ <div class="stageReview ${phase.passed ? "approved" : ""}">
+ <h3>${ic(phase.passed ? "circle-check" : "flag", 17)} ${phase.passed ? "Checkpoint passed" : phase.review.status === "revise" ? "Revise your approach" : phase.review.status === "pause" ? "Stage paused" : "Stage checkpoint"} <small>5 pts</small></h3>
+ <p>${phase.question}</p>${phase.review.note ? `<blockquote>${esc(phase.review.note)}</blockquote>` : ""}
+ ${btn("review", phase.passed ? "Review evidence" : phase.done === phase.tasks.length ? "Record decision" : "Add evidence", "outline small")}
+ </div>
+ <div class="between stageNav">${stageNo ? btn("phase:" + (stageNo - 1), ic("arrow-left", 16) + "Previous", "link") : "<span></span>"}${stageNo < stages.length - 1 ? btn("phase:" + (stageNo + 1), "Next stage" + ic("arrow-right", 16), "primary") : btn("dashboard", "Back to dashboard", "outline")}</div>
+ </section>
+ <section class="card roadLink"><div class="between"><h3>${ic("chart-radar", 18)} Idea score · ${fmt(idea.overall)}</h3>${btn("revisit", `Update scorecard ${ic("arrow-up-right", 16)}`, "link")}</div>
+ <p>Use what you learned here to reassess <strong>${cats[phase.category][0]}</strong> (${fmt(idea.scores[phase.category])}). Checklist progress never changes your idea rating automatically.</p></section>
+ </div></div>`
+  );
+}
+function today() {
+  const d = new Date();
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 10);
+}
+function updatePlan(edit) {
+  const idea = roadIdea();
+  const plan = planFor(idea);
+  edit(plan);
+  idea.roadmap = plan;
+  const stage = roadmapStats(idea).phases[stageNo];
+  if (stage.review.status === "passed" && !stage.passed) {
+    stage.review.status = "open";
+    toast("Checkpoint reopened. Your evidence is saved.");
+  }
+  save();
+  render();
+}
+function changeStage(j) {
+  stageNo = j;
+  render();
+  $(".roadGrid").scrollIntoView({ block: "nearest" });
+  if ($(".checklist").getBoundingClientRect().top < 0)
+    $(".checklist").scrollIntoView({ block: "start" });
+}
+function roadTask(id) {
+  privateMode();
+  const phase = roadmapStats(roadIdea()).phases[stageNo];
+  const t = phase.tasks.find((t) => t.id === id);
+  const custom = !t || !!t.stage;
+  popup(
+    t ? "Task details" : "Add task",
+    `<div class="form">
+ ${
+   custom
+     ? `<label>Task name<input id="taskTitle" maxlength="120" placeholder="What needs to happen?" value="${esc(t?.title)}" autofocus></label>
+ <label>Instructions <small>Optional</small><textarea rows="2" id="taskTip" maxlength="500">${esc(t?.tip)}</textarea></label>`
+     : `<div><h3>${esc(t.title)}</h3><p>${esc(t.tip)}</p></div>`
+ }
+ <label>Due date <small>Optional</small><input type="date" id="taskDate" min="0001-01-01" max="9999-12-31" value="${esc(t?.date)}"></label>
+ <label>Notes & results<textarea id="taskNote" rows="4" placeholder="What did you observe? Include numbers or a reason to revisit." maxlength="1200">${esc(t?.note)}</textarea></label>
+ <label class="checkbox"><input id="taskDone" type="checkbox" ${t?.done ? "checked" : ""}> Task completed</label>
+ ${phase.passed ? "<small>Adding or reopening unfinished work reopens this checkpoint.</small>" : ""}</div>`,
+    (t?.stage
+      ? btn("taskdelete:" + t.id, ic("trash"), "iconbtn danger", "Delete task")
+      : "") +
+      btn(
+        "taskstore:" + (t?.id || "new"),
+        t ? "Save task" : "Add task",
+        "primary",
+      ),
+  );
+}
+function storeTask(id) {
+  const title = $("#taskTitle")?.value.trim();
+  if (title === "") return error("Give this task a name.");
+  if (!$("#taskDate").reportValidity()) return;
+  const done = $("#taskDone").checked;
+  const existing = planFor(roadIdea()).tasks[id];
+  if (done && !existing?.done) track("roadmap_task_completed");
+  if (id === "new") {
+    id = "u-" + crypto.randomUUID();
+    track("roadmap_task_added");
+  }
+  updatePlan((plan) => {
+    if (title) {
+      const entry = {
+        id,
+        title,
+        tip: $("#taskTip").value.trim(),
+        stage: stages[stageNo].key,
+      };
+      const old = plan.custom.find((t) => t.id === id);
+      if (old) Object.assign(old, entry);
+      else plan.custom.push(entry);
+    }
+    plan.tasks[id] = {
+      done,
+      note: $("#taskNote").value.trim(),
+      date: $("#taskDate").value,
+    };
+  });
+  dialog.close();
+}
+function stageReview() {
+  privateMode();
+  const s = roadmapStats(roadIdea()).phases[stageNo];
+  const outstanding = s.tasks.length - s.done;
+  popup(
+    "Stage checkpoint",
+    `<div class="form"><div><h3>${s.title}</h3><p>${s.question}</p></div>
+ <label>Evidence & decision<textarea id="resultNote" rows="5" maxlength="1600" placeholder="What did you expect, what actually happened and what will you do next?">${esc(s.review.note)}</textarea></label>
+ <label>Decision<select id="resultStatus">${[
+   ["open", "Still testing"],
+   ["revise", "Revise and retest"],
+   ["pause", "Pause here"],
+   ["passed", "Pass checkpoint (+5 points)"],
+ ]
+   .map(([id, title]) => option(id, title, s.review.status || "open"))
+   .join("")}</select></label>
+ <p>${outstanding ? `Complete the remaining ${outstanding} task${outstanding === 1 ? "" : "s"} before passing. You can save evidence now.` : "Pass only when your evidence supports the milestone. You can always revise this decision."}</p></div>`,
+    btn("reviewstore", "Save decision", "primary"),
+  );
+}
+function storeReview() {
+  const s = roadmapStats(roadIdea()).phases[stageNo];
+  const note = $("#resultNote").value.trim(),
+    status = $("#resultStatus").value;
+  if (status === "passed" && s.done !== s.tasks.length)
+    return error("Finish the checklist before passing this stage.");
+  if (status === "passed" && !note)
+    return error("Describe the result that supports your decision.");
+  updatePlan((plan) => {
+    plan.reviews[s.key] = { note, status };
+  });
+  dialog.close();
+  if (!s.passed && status === "passed") {
+    track("roadmap_stage_passed");
+    if (storageOK) toast("Stage passed · 5 points earned");
+  }
+}
+function roadGuide() {
+  popup(
+    "How the roadmap works",
+    `<article><h3>Ten stages, ten points each</h3><p>Each stage gives up to five points for its checklist. Finish three of five tasks to earn three points. Add a sixth task and those same three earn 2.5 points. All stages have equal weight.</p>
+ <h3>Five more points for the outcome</h3><p>Complete the checklist, record the result and select Pass checkpoint. If evidence is weak, revise or pause. Reopening a task reopens the checkpoint and keeps your notes. You can work in any order.</p>
+ <h3>Two independent scores</h3><p>Your roadmap score tracks work and self-reported milestones. Your idea score evaluates the opportunity. Use what you learn to update ratings and evidence yourself. Neither score predicts success.</p>
+ <h3>Keep a copy</h3><p>Notes, dates and progress are saved per idea in this browser. Choose Back up workspace in the workspace menu to save everything to a JSON file.</p>
+ <h3>Further reading</h3><p><a rel="noreferrer" target="_blank" href="https://www.startupschool.org/">YC Startup School</a> · <a rel="noreferrer" target="_blank" href="https://www.strategyzer.com/library/validate-your-ideas-with-the-test-card">Strategyzer Test Card</a> · <a rel="noreferrer" target="_blank" href="https://www.sba.gov/business-guide/10-steps-start-your-business">US SBA startup guide</a></p></article>`,
+    btn("close", "Got it", "primary"),
+    "wide",
+  );
+}
+
+function fullList(mode = "all") {
+  const idea = roadIdea();
+  const phases = roadmapStats(idea).phases;
+  const entries = phases.flatMap((s, j) => s.tasks.map((t) => ({ ...t, j })));
+  const scheduled = entries
+    .filter((t) => !t.done && t.date)
+    .sort((a, b) => a.date.localeCompare(b.date));
+  const items =
+    mode === "due"
+      ? scheduled
+      : mode === "todo"
+        ? entries.filter((t) => !t.done)
+        : entries;
+  const list = items
+    .map((t, k) => {
+      const s = phases[t.j];
+      const title = mode === "due" ? t.date : s.title;
+      const prev = items[k - 1];
+      const group =
+        !prev || (mode === "due" ? prev.date !== t.date : prev.j !== t.j);
+      return (
+        (group
+          ? `<h3>${esc(title)}${mode === "due" && t.date < today() ? " · Overdue" : ""}</h3>`
+          : "") +
+        btn(
+          "jump:" + t.j + ":" + t.id,
+          `${ic(t.done ? "circle-check" : "circle-dashed", 18)}<span>${esc(t.title)}<small>${mode === "due" ? s.title : esc(t.date)}</small></span>${ic("chevron-right", 16)}`,
+          t.done ? "listDone" : "",
+        )
+      );
+    })
+    .join("");
+  popup(
+    "Full checklist",
+    `<div class="between taskFilter"><strong class="clip">${esc(idea.name)}</strong><select aria-label="Filter checklist" id="listMode">${option("all", "All tasks · " + entries.length, mode)}${option("todo", "Unfinished · " + entries.filter((t) => !t.done).length, mode)}${option("due", "By due date · " + scheduled.length, mode)}</select></div><div class="allTasks">${list || `<p>${mode === "due" ? "No open tasks have a due date. Open a task to schedule it." : "All tasks are complete. Review any remaining checkpoints."}</p>`}</div>`,
+    btn("roadcsv", tag("Export full checklist", "download"), "outline") +
+      btn("close", "Done", "primary"),
+    "wide",
+  );
+}
+function exportPlan() {
+  const rows = [
+    [
+      "Idea",
+      "Stage",
+      "Task",
+      "Instructions",
+      "Done",
+      "Due date",
+      "Notes",
+      "Checkpoint",
+      "Decision",
+      "Evidence",
+      "Stage points",
+    ],
+  ];
+  const idea = roadIdea();
+  for (const s of roadmapStats(idea).phases)
+    for (const t of s.tasks)
+      rows.push([
+        idea.name,
+        s.title,
+        t.title,
+        t.tip,
+        t.done ? "Yes" : "No",
+        t.date,
+        t.note,
+        s.question,
+        s.review.status || "open",
+        s.review.note,
+        fmt(s.points),
+      ]);
+  downloadData(csvText(rows), true, "scoreup-roadmap");
 }

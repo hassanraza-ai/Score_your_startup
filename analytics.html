@@ -19,9 +19,25 @@
           event.source !== parent ||
           parent === window ||
           parent !== top ||
-          !["analytics-default", "analytics-accepted"].includes(event.data) ||
           ![site, site + "index.html"].includes(parent.location.pathname)
         )
+          return;
+        // Only fixed action names can cross into analytics. Never forward a payload.
+        if (
+          started &&
+          [
+            "roadmap_view",
+            "comparison_view",
+            "scorecard_saved",
+            "roadmap_task_added",
+            "roadmap_task_completed",
+            "roadmap_stage_passed",
+          ].includes(event.data)
+        ) {
+          gtag("event", event.data);
+          return;
+        }
+        if (!["analytics-default", "analytics-accepted"].includes(event.data))
           return;
         const accepted = event.data === "analytics-accepted";
         if (started) {

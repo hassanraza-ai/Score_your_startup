@@ -1851,3 +1851,719 @@ textarea {
     max-width: 70px;
   }
 }
+
+/* Per-idea roadmap */
+.roadSelect,
+.roadHero,
+.nextAction .eyebrow,
+.listHeader h3,
+.roadTask,
+.stageHead,
+.stageReview h3,
+.roadLink h3,
+.taskMeta,
+.taskMeta small,
+.timeline button,
+.stepBullet {
+  display: flex;
+  align-items: center;
+}
+.roadSelect {
+  position: relative;
+  max-width: 300px;
+  min-width: 195px;
+}
+label.roadSelect:not(.search) {
+  display: flex;
+}
+.roadSelect .logo,
+.roadSelect > .icon {
+  position: absolute;
+  pointer-events: none;
+}
+.roadSelect .logo {
+  width: 26px;
+  height: 26px;
+  left: 10px;
+  border-radius: 7px;
+}
+.roadSelect > .icon {
+  right: 12px;
+}
+label.roadSelect #roadIdea {
+  margin: 0;
+  padding: 0 36px 0 46px;
+  appearance: none;
+  height: 42px;
+  text-overflow: ellipsis;
+  font-weight: 590;
+}
+.roadOverview,
+.roadGrid {
+  display: grid;
+  gap: 22px;
+  grid-template-columns: 1.08fr 1fr;
+}
+.roadHero {
+  position: relative;
+  isolation: isolate;
+  border-radius: 17px;
+  overflow: hidden;
+  background: #1a1042;
+  color: white;
+  gap: 23px;
+  padding: 30px 32px;
+}
+.roadHero:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(
+      90deg,
+      #171038 0%,
+      #1b0e44dc 39%,
+      #27105c50 68%,
+      transparent
+    ),
+    url("./assets/summit.webp") right 28%/78% auto no-repeat;
+}
+.meter {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 106px;
+  height: 106px;
+  flex: none;
+  align-content: center;
+}
+.meter svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+  fill: none;
+  stroke-width: 8;
+}
+.meter b {
+  font-size: 31px;
+  font-weight: 710;
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+}
+.meter span {
+  color: #d4c9f8;
+  font-size: 12px;
+}
+.roadHero h2 {
+  font-size: 23px;
+  letter-spacing: -0.04em;
+  margin: 11px 0 4px;
+  text-shadow: 0 1px 6px #201042;
+}
+.roadHero div > span {
+  color: #e2dcff;
+  font-size: 13px;
+}
+.roadHero .eyebrow {
+  color: #d6caff;
+}
+.roadHero .eyebrow .icon {
+  color: #d6caff;
+}
+.nextAction {
+  padding: 23px 27px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: 13px;
+}
+.nextAction .between {
+  gap: 10px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.nextAction .eyebrow,
+.nextAction .eyebrow .icon,
+.stageHead .eyebrow {
+  color: var(--violet);
+}
+.nextAction .eyebrow {
+  gap: 8px;
+}
+.nextAction h2 {
+  font-size: 21px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.nextAction .link {
+  gap: 9px;
+}
+.roadGrid {
+  grid-template-columns: minmax(294px, 29%) minmax(0, 1fr);
+  margin-top: 22px;
+  align-items: start;
+  scroll-margin-top: 14px;
+}
+.timeline {
+  padding: 23px 14px 16px;
+}
+.timeline h2 {
+  margin: 0 13px 17px;
+}
+.timeline button {
+  position: relative;
+  width: 100%;
+  justify-content: start;
+  gap: 13px;
+  text-align: left;
+  padding: 12px 13px;
+  font-size: 14px;
+  color: #494c62;
+  margin: 2px 0;
+  min-height: 52px;
+}
+.timeline button:not(:last-child):before {
+  content: "";
+  position: absolute;
+  height: 28px;
+  top: 40px;
+  width: 1px;
+  background: #e4e5ee;
+  left: 26px;
+}
+.timeline button.passed:before {
+  background: #86dbbf;
+}
+.stepBullet {
+  width: 27px;
+  height: 27px;
+  position: relative;
+  justify-content: center;
+  flex: none;
+  border: 1px solid #dddfe9;
+  background: #fff;
+  border-radius: 50%;
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+.timeline small {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.timeline button:hover {
+  background: var(--bg);
+}
+.timeline .current,
+.timeline button.current:hover {
+  background: var(--soft);
+  color: var(--violet);
+  font-weight: 640;
+}
+.timeline .current .stepBullet {
+  color: white;
+  background: var(--violet);
+  border-color: var(--violet);
+}
+.timeline .current small {
+  color: var(--violet);
+  font-weight: 590;
+}
+.timeline .passed .stepBullet {
+  color: #008864;
+  background: #dcf8ed;
+  border-color: transparent;
+}
+.timeline .passed small {
+  color: #07936c;
+}
+label.phasePicker:not(.search) {
+  display: none;
+}
+.checklist {
+  padding: 26px 29px 22px;
+  scroll-margin-top: 18px;
+}
+.stageHead {
+  gap: 14px;
+}
+.stageHead h2 {
+  font-size: 23px;
+  margin-top: 4px;
+}
+.stageIcon {
+  display: grid;
+  place-items: center;
+  width: 49px;
+  height: 49px;
+  flex: none;
+  color: var(--violet);
+  background: var(--soft);
+  border-radius: 14px;
+}
+.phasePts {
+  font-size: 13px;
+  font-weight: 600;
+  margin-left: auto;
+  padding: 6px 11px;
+  border-radius: 8px;
+  white-space: nowrap;
+  background: var(--soft);
+  color: var(--violet);
+}
+.checklist > p {
+  margin: 14px 0 26px;
+  font-size: 14px;
+}
+.listHeader {
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--light);
+}
+.listHeader h3,
+.roadLink h3,
+.stageReview h3,
+.taskMeta {
+  gap: 9px;
+}
+.listHeader small {
+  font-weight: 550;
+  color: var(--muted);
+  background: var(--bg);
+  border-radius: 6px;
+  padding: 2px 6px;
+  letter-spacing: 0;
+}
+.roadTask {
+  gap: 14px;
+  border-bottom: 1px solid #edeef4;
+}
+.roadTask input[type="checkbox"] {
+  appearance: none;
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  border: 1.5px solid #cdd0de;
+  background: white;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+}
+.roadTask input[type="checkbox"]:hover {
+  border-color: var(--violet);
+}
+.roadTask input:checked {
+  background: #13ac81;
+  border-color: #13ac81;
+}
+.roadTask input:checked:after {
+  content: "";
+  width: 9px;
+  height: 5px;
+  border: 2px solid white;
+  transform: rotate(-45deg) translateY(-1px);
+  border-right: 0;
+  border-top: 0;
+}
+.roadTask button {
+  flex: 1;
+  min-width: 0;
+  padding: 15px 0;
+  min-height: 56px;
+  text-align: left;
+  font-weight: 535;
+  gap: 12px;
+  justify-content: start;
+  overflow-wrap: anywhere;
+}
+.roadTask button > svg {
+  color: #85899d;
+}
+.roadTask button > span:first-child small {
+  margin-left: 8px;
+  font-size: 11px;
+  background: var(--soft);
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: var(--violet);
+}
+.roadTask.checked button:not(:hover) {
+  color: #71788c;
+}
+.taskMeta {
+  margin-left: auto;
+  color: var(--muted);
+}
+.taskMeta small {
+  gap: 5px;
+  white-space: nowrap;
+}
+.late {
+  color: #c13b55;
+}
+.stageReview {
+  margin: 22px 0 18px;
+  background: #f6f4ff;
+  padding: 18px 20px;
+  border-radius: 12px;
+}
+.stageReview h3 {
+  color: #5832c2;
+}
+.stageReview small {
+  margin-left: auto;
+  color: inherit;
+}
+.stageReview p {
+  margin: 7px 0 13px;
+  color: #514c6c;
+}
+.stageReview blockquote {
+  margin: 9px 0 17px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: 10px;
+  border-left: 2px solid #bfafea;
+}
+.approved {
+  background: #eafaf4;
+}
+.approved h3 {
+  color: #02825d;
+}
+.roadLink {
+  padding: 21px 24px;
+  margin-top: 18px;
+}
+.roadLink p {
+  margin-top: 7px;
+}
+.roadLink .between {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.roadLink h3 svg {
+  color: var(--violet);
+}
+.stageNav .primary {
+  font-size: 13px;
+  height: 38px;
+}
+@media (max-width: 1100px) {
+  .roadHero {
+    gap: 16px;
+    padding: 20px;
+  }
+  .roadHero h2 {
+    font-size: 20px;
+  }
+  .meter {
+    height: 90px;
+    width: 90px;
+  }
+  .roadOverview,
+  .roadGrid {
+    gap: 16px;
+  }
+  .timeline button {
+    font-size: 13px;
+    gap: 10px;
+  }
+}
+@media (min-width: 801px) and (max-width: 960px) {
+  .top nav button {
+    padding: 0 8px;
+  }
+  .top nav svg {
+    display: none;
+  }
+  .roadHero:before {
+    background-size: cover;
+  }
+  .roadHero h2 {
+    font-size: 18px;
+  }
+  .nextAction {
+    padding: 18px;
+  }
+  .roadGrid {
+    grid-template-columns: 260px minmax(0, 1fr);
+  }
+  .timeline {
+    padding: 20px 6px;
+  }
+  .timeline button {
+    gap: 7px;
+    font-size: 12.5px;
+  }
+  .checklist {
+    padding: 20px;
+  }
+}
+@media (max-width: 800px) {
+  .roadOverview,
+  .roadGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .roadGrid {
+    margin-top: 14px;
+  }
+  .nextAction {
+    padding: 18px;
+    gap: 9px;
+  }
+  .nextAction h2 {
+    font-size: 18px;
+  }
+  .timeline {
+    display: none;
+  }
+  label.phasePicker:not(.search) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 0 2px;
+  }
+  .phasePicker #phasePicker {
+    margin-top: 0;
+    flex: 1;
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+  .checklist {
+    padding: 18px;
+  }
+  .checklist > p {
+    font-size: 13px;
+    margin: 12px 0 18px;
+  }
+  .roadOverview .roadHero {
+    padding: 20px 24px;
+  }
+  .roadSelect {
+    min-width: 0;
+    flex: 1;
+    max-width: 300px;
+  }
+  .roadSelect + .primary {
+    flex: none;
+  }
+  .roadSelect #roadIdea {
+    height: 38px !important;
+  }
+  .stageHead h2 {
+    font-size: 20px;
+  }
+  .stageIcon {
+    width: 42px;
+    height: 42px;
+  }
+  .roadTask button {
+    min-height: 50px;
+  }
+}
+@media (max-width: 600px) {
+  .top nav button svg {
+    display: none;
+  }
+  .roadOverview .roadHero {
+    padding: 18px 16px;
+    gap: 13px;
+  }
+  .roadHero:before {
+    background-size: cover;
+    background-position: 50% 28%;
+  }
+  .roadHero h2 {
+    font-size: 17px;
+    margin: 7px 0 3px;
+  }
+  .meter {
+    width: 72px;
+    height: 72px;
+  }
+  .meter b {
+    font-size: 22px;
+  }
+  .meter span {
+    font-size: 10px !important;
+  }
+  .roadHero .eyebrow,
+  .nextAction .eyebrow,
+  .stageHead .eyebrow {
+    font-size: 10px;
+  }
+  .roadHero div > span {
+    font-size: 12px;
+  }
+  .stageHead {
+    gap: 10px;
+  }
+  .phasePts {
+    font-size: 11px;
+    padding: 5px 7px;
+  }
+  .stageHead h2 {
+    font-size: 17px;
+  }
+  .stageIcon {
+    height: 37px;
+    width: 37px;
+    border-radius: 10px;
+  }
+  .stageIcon svg {
+    width: 20px;
+  }
+  .roadTask {
+    gap: 10px;
+  }
+  .roadTask button {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18px;
+    gap: 3px 6px;
+    padding: 12px 0;
+  }
+  .roadTask button > svg {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .taskMeta {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 0;
+  }
+  .taskMeta:empty {
+    display: none;
+  }
+  .stageReview {
+    padding: 14px;
+  }
+  .top nav {
+    gap: 0;
+  }
+  .top nav button {
+    padding: 0 4px;
+  }
+  .detailModal .dialogFoot {
+    gap: 4px;
+  }
+  .detailModal .dialogFoot button {
+    gap: 4px;
+    font-size: 12px;
+    padding: 0 8px;
+  }
+}
+@media (max-width: 390px) {
+  .top nav button {
+    font-size: 11px;
+    padding: 0 2px;
+  }
+  .detailModal .dialogFoot .outline svg,
+  .detailModal .dialogFoot .primary svg,
+  .stageIcon {
+    display: none;
+  }
+  .roadHero h2 {
+    font-size: 15px;
+  }
+}
+
+.taskFilter {
+  gap: 12px;
+  padding: 4px 0 10px;
+  position: sticky;
+  top: 66px;
+  background: white;
+}
+#listMode {
+  width: auto;
+  flex: none;
+}
+.allTasks h3 {
+  color: var(--violet);
+  font-size: 14px;
+  padding: 17px 0 6px;
+}
+.allTasks button {
+  width: 100%;
+  justify-content: start;
+  text-align: left;
+  border-bottom: 1px solid var(--light);
+  border-radius: 0;
+  padding: 11px 1px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.allTasks button svg:last-child {
+  margin-left: auto;
+}
+.allTasks button small {
+  display: block;
+}
+.allTasks .listDone {
+  color: var(--muted);
+}
+.allTasks .listDone svg:first-child {
+  color: #069870;
+}
+.allTasks > p {
+  margin: 22px 0;
+}
+@media (max-width: 1050px) {
+  .pagehead .actions:has(.roadSelect) {
+    gap: 7px;
+  }
+  .pagehead .listBtn {
+    padding: 0 10px;
+  }
+  .pagehead .actions:has(.roadSelect) button {
+    font-size: 13px;
+  }
+  .pagehead .roadSelect {
+    min-width: 150px;
+    max-width: 225px;
+  }
+}
+@media (max-width: 875px) {
+  .pagehead:has(.roadSelect) {
+    flex-wrap: wrap;
+  }
+  .pagehead .actions:has(.roadSelect) {
+    width: 100%;
+  }
+}
+@media (max-width: 580px) {
+  .pagehead .actions:has(.roadSelect) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 9px;
+  }
+  .pagehead .roadSelect {
+    grid-column: 1/-1;
+    max-width: 100%;
+  }
+  .taskFilter {
+    top: 57px;
+  }
+  #listMode {
+    font-size: 13px;
+  }
+}
+@media (max-width: 390px) {
+  .roadHero:before {
+    background-image:
+      linear-gradient(
+        90deg,
+        #171038 0%,
+        #1b0e44dc 39%,
+        #27105c9a 78%,
+        transparent
+      ),
+      url("./assets/summit.webp");
+  }
+}

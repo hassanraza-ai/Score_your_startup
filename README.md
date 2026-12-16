@@ -23,14 +23,24 @@ Use **Scoring model** to change point values, set an attribute to zero to disabl
 
 The **Compare** view includes a sensitivity check. Pick one category and set a hypothetical percentage to see how ranks change if the other categories split the remaining weight in their existing proportions. This leaves saved weights unchanged.
 
+## Startup roadmap
+
+[Open the roadmap](https://hassanraza-ai.github.io/Score_your_startup/#roadmap) for any idea, including a draft. Each idea has its own ten stages covering opportunity definition, customer discovery, market positioning, demand tests, economics and operations, MVP, launch, retention, growth and resilience. The FlowPilot example includes fictional progress.
+
+Each stage earns up to 5 points for the fraction of completed tasks and 5 more when all tasks are complete and you record evidence and select **Pass checkpoint**. A reopened task reopens the checkpoint without deleting the evidence. Completing a task does not imply the underlying assumption is true. Revisit the linked scorecard when evidence changes.
+
+Use **Full checklist** to review unfinished tasks or upcoming due dates and export all tasks as CSV. The workspace JSON backup includes roadmap notes and decisions. Earlier backups without roadmap data are supported.
+
+Further reading includes [YC Startup School](https://www.startupschool.org/), [Strategyzer’s Test Card](https://www.strategyzer.com/library/validate-your-ideas-with-the-test-card) and the [US Small Business Administration guide](https://www.sba.gov/business-guide/10-steps-start-your-business).
+
 ## Data and analytics
 
 The workspace lives in browser local storage on this GitHub Pages origin. Export a JSON backup before clearing site data or changing devices. CSV exports cover the active workspace. JSON includes hidden examples. Treat exports as private. Site storage is shared by origin, so avoid putting secrets in these fields.
 
-The hosted page uses the account's shared analytics preferences and honors Global Privacy Control and Do Not Track. Google Analytics runs in a separate frame reporting the canonical page. Clarity uses masking on the sample dashboard and stops before editing or switching to private data. A footer control manages the shared analytics setting.
+The hosted page uses the account's shared analytics preferences and honors Global Privacy Control and Do Not Track. Google Analytics runs in a separate frame reporting the canonical page. The only custom events are `roadmap_view`, `comparison_view`, `scorecard_saved`, `roadmap_task_added`, `roadmap_task_completed` and `roadmap_stage_passed`. These carry no idea IDs, names, task text, scores or notes. Clarity uses masking on the sample dashboard and stops before editing or switching to private data. A footer control manages the shared analytics setting.
 
 ## Development
 
-No build step or package install. Serve this folder with `python3 -m http.server 8000`. Run scoring tests with `node --test model.test.mjs`. The site is ready to publish from the repository root with GitHub Pages. Files use relative paths.
+No build step or package install. Serve this folder with `python3 -m http.server 8000`. Run scoring tests with `node --test`. GitHub Pages publishes the root of the gh-pages branch. Update that branch with tested main changes to publish. Files use relative paths.
 
 Inter and Lucide license notices are in assets. The mountain illustration was generated for ScoreUp.
