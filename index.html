@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <title>ScoreUp — Score Your Startup</title>
+    <meta
+      name="description"
+      content="Score startup ideas against six evidence-weighted categories. Compare opportunities, customize your criteria and plan your next validation test."
+    />
+    <link rel="icon" href="./assets/mark.svg" />
+    <link
+      rel="preload"
+      as="font"
+      href="./assets/inter.woff2"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.mjs"></script>
+    <script defer src="./analytics.js"></script>
+  </head>
+  <body data-clarity-mask="true">
+    <header><div class="wrap top" id="nav"></div></header>
+    <main class="wrap" id="main">
+      <noscript>Enable JavaScript to score and compare your ideas.</noscript>
+    </main>
+    <footer class="wrap">
+      <span>ScoreUp &nbsp; · &nbsp; Score Your Startup</span
+      ><span id="storage"></span><privacy-settings></privacy-settings>
+    </footer>
+    <dialog id="modal" aria-labelledby="dialogTitle"></dialog>
+    <div role="status" id="toast"></div>
+  </body>
+</html>
