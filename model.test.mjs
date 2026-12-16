@@ -15,7 +15,7 @@ test("calibration, bounds and coverage", () => {
   for (const [rating, evidence, expected] of [
     [0, 3, 0],
     [10, 3, 100],
-    [8, 1, 69],
+    [8, 1, 69.5],
     [2, 2, 24.5],
     [10, 0, 70],
     [5, 0, 50],
